@@ -1,0 +1,21 @@
+start: npm run dev
+url: http://localhost:5173
+viewport: 900x700
+
+shots:
+  - name: home
+    alt: The tea shelf
+  - name: shelf
+    page: /
+    format: webp
+    answers: .torinao/shelf.json
+    steps:
+      - type:
+          into: New tea
+          text: Oolong
+      - click: Add tea
+      - wait: Added Oolong
+      - click: Remove Assam
+      - wait: Removed Assam
+demo:
+  link: https://github.com/Ninjax26/torinao-pages-test
