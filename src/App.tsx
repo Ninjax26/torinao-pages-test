@@ -1,23 +1,31 @@
 import { useEffect, useState, type FormEvent } from 'react'
 
 type Tea = { id: number; name: string; note: string }
-const ask = (path = '', init?: RequestInit): Promise<Tea[]> => fetch('/api/teas' + path, init).then((answer) => answer.json())
+async function ask(path = '', init?: RequestInit): Promise<Tea[]> {
+  const answer = await fetch('/api/teas' + path, init)
+  if (!answer.ok) throw new Error(`The server answered ${answer.status}`)
+  return answer.json()
+}
 
 export default function App() {
   const [teas, setTeas] = useState<Tea[]>([])
   const [name, setName] = useState('')
   const [told, tell] = useState('')
-  useEffect(() => { ask().then(setTeas) }, [])
+  useEffect(() => { ask().then(setTeas, () => tell('Could not load the teas')) }, [])
 
   async function add(event: FormEvent) {
     event.preventDefault()
-    setTeas(await ask('', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name }) }))
-    tell(`Added ${name}`); setName('')
+    try {
+      setTeas(await ask('', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name }) }))
+      tell(`Added ${name}`); setName('')
+    } catch { tell(`Could not add ${name}`) }
   }
   async function remove(tea: Tea) {
     if (!confirm(`Remove ${tea.name}?`)) return
-    setTeas(await ask(`/${tea.id}`, { method: 'DELETE' }))
-    tell(`Removed ${tea.name}`)
+    try {
+      setTeas(await ask(`/${tea.id}`, { method: 'DELETE' }))
+      tell(`Removed ${tea.name}`)
+    } catch { tell(`Could not remove ${tea.name}`) }
   }
   return (
     <main>
