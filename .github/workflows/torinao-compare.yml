@@ -41,7 +41,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }
-      - uses: Ninjax26/torinao/compare@release-0.9.0
+      - uses: Ninjax26/torinao/compare@v0
         with:
           name: shelf
 
@@ -52,4 +52,4 @@ jobs:
     timeout-minutes: 5
     permissions: { pull-requests: write }
     steps:
-      - uses: Ninjax26/torinao/compare/publish@release-0.9.0
+      - uses: Ninjax26/torinao/compare/publish@v0
