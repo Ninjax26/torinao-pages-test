@@ -1,0 +1,55 @@
+# Shows the old and the new version of the app on a pull request, to click through. Made by torinao compare --pr.
+name: Before and after
+on: pull_request
+concurrency:
+  group: before-after-${{ github.ref }}
+  cancel-in-progress: true
+permissions: {}
+
+jobs:
+  # Runs your build, so it can only read.
+  build:
+    # Pull requests from forks cannot write here, so there would be no place to show it.
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' }}
+    strategy:
+      matrix: { version: [before, after] }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.version == 'before' && github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app-${{ matrix.version }}
+          path: custom-output
+          if-no-files-found: error
+          retention-days: 1
+
+  # Puts both into one page and tries it. It can only read, too.
+  compare:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: Ninjax26/torinao/compare@v0
+        with:
+          name: shelf
+
+  # Can write to the pull request, so it never runs your app.
+  publish:
+    needs: compare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: { pull-requests: write }
+    steps:
+      - uses: Ninjax26/torinao/compare/publish@v0

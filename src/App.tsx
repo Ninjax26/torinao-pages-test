@@ -33,8 +33,8 @@ export default function App() {
     <main>
       <h1>Tea shelf</h1>
       <p>A small app with a server. In the live demo, the server is not there.</p>
+      <form onSubmit={add}><label>New tea <input value={name} onChange={(event) => setName(event.target.value)} required /></label><button>Add tea</button><button type="button" onClick={() => setName('Oolong')}>Pick one for me</button></form>
       <ul>{teas.map((tea) => <li key={tea.id}><div><strong>{tea.name}</strong><span>{tea.note}</span></div><button aria-label={`Remove ${tea.name}`} onClick={() => remove(tea)}>Remove</button></li>)}</ul>
-      <form onSubmit={add}><label>New tea <input value={name} onChange={(event) => setName(event.target.value)} required /></label><button>Add tea</button></form>
       <p role="status">{told}</p>
     </main>
   )
